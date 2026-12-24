@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Office accounts</title>
+<meta name="claude:search" content="Office accounts software for a small business, with billing. Make invoices with optional GST, record expenses, salaries and other income, and see cash, bank balance, money due and profit. Has summary, bills, expenses, products and settings screens under a blue header.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0a0d18);--card:light-dark(#fff,#151a2b);--ink:light-dark(#0d1326,#eef1fb);--mut:light-dark(#525c78,#a9b3cf);--line:light-dark(#cdd5ec,#2f3854);--main:light-dark(#1240e0,#2a50d8);--acc:#f5bd1f;--bad:light-dark(#b3141f,#ff8d8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,"Noto Sans","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px}
+button{cursor:pointer;font-weight:600}input,select{width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--main);border-color:var(--main);color:#fff}
+.bad{color:var(--bad)}.mut{color:var(--mut);font-size:14px}
+h1,h2,p{margin:0}h2{font-size:22px}
+label{display:block;font-size:14px;color:var(--mut)}label input,label select{margin-top:4px;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+main{max-width:1320px;margin:auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#print{display:none}
+</style></head><body>
+<style>
+header{background:var(--main);color:#fff}
+header>div{max-width:1320px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:22px;line-height:1.2;flex:1 1 180px;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:4px}nav button{white-space:nowrap}@media(max-width:420px){header nav button{padding:8px 9px}}
+nav button{background:none;border-color:transparent;color:#fff;padding:8px 14px}
+nav button[aria-current]{background:var(--acc);color:#2b1300}
+#note{background:var(--acc);color:#2b1300;padding:8px 16px;text-align:center;font-size:14px}
+</style>
+<header><div><h1 id="shop"></h1><nav aria-label="Screens"><button data-tab="home">Summary</button><button data-tab="bill">New bill</button><button data-tab="bills">Bills</button><button data-tab="acct">Expenses</button><button data-tab="menu">Services</button><button data-tab="set">Settings</button></nav></div></header>
+<div id="note" role="status" hidden></div>
+<main>
+<style>
+.two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 112px;gap:10px;align-items:center;padding:6px 0}.bar i{display:block;height:18px;background:var(--main);border-radius:3px;min-width:2px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bk{display:grid;grid-template-columns:96px minmax(0,1fr) 110px 120px;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.bk span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.minus{color:var(--bad)}
+@media(max-width:560px){.bk{grid-template-columns:minmax(0,1fr) 100px}.bk span:nth-child(3){grid-column:2}.bk span:nth-child(1){order:3}.bk span:nth-child(4){order:4}.bar{grid-template-columns:88px minmax(0,1fr) 104px}}
+</style>
+<section id="home" data-page hidden>
+<div class="head"><h2>Summary</h2><div class="row"><label>From<input type="date" id="h-from"></label><label>To<input type="date" id="h-to"></label><button id="h-m">This month</button><button id="h-y">Financial year</button></div></div>
+<div class="figs" id="hfigs"></div>
+<h2 style="font-size:18px">Balance on the "To" date</h2><div class="figs" id="hbal" style="margin-top:8px"></div>
+<div class="two2"><div class="box"><h2 style="font-size:18px">Where the money went</h2><div id="hcat"></div></div><div class="box"><h2 style="font-size:18px">Customers who owe you</h2><div id="hdue"></div></div></div>
+<div class="box"><div class="head"><h2 style="font-size:18px">Cash and bank book</h2><div class="row"><select id="h-acc" aria-label="Account" style="width:auto"><option value="">Cash and bank</option><option>Cash</option><option>Bank</option></select><button id="h-csv">Download for Excel</button></div></div><div id="hbook"></div></div>
+</section>
+<section id="acct" data-page hidden>
+<div class="head"><div><h2>Expenses and other entries</h2><p class="mut">Customer payments from bills are added by themselves. Do not enter them here.</p></div><button class="go" id="eadd">Add entry</button></div>
+<div class="row" style="margin-bottom:12px"><label>From<input type="date" id="e-from"></label><label>To<input type="date" id="e-to"></label><label style="flex:1 1 180px">Search<input id="efind" type="search" placeholder="Name, type or note"></label></div>
+<label class="chk" style="margin-bottom:12px"><input type="checkbox" id="eun">Show only bills not paid yet</label><div id="elist"></div></section>
+<style>
+#bill{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+#hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0 0}
+#hits button{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}#hits span{white-space:nowrap}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 84px 104px 96px 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ln.h{border:0;color:var(--mut);font-size:14px;padding:12px 0 4px}.ln output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.ln input{text-align:right;padding:8px}
+.ln button{padding:0;font-size:20px}
+#side{position:sticky;top:12px}
+.sum{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}
+.tot{font-size:30px;font-weight:700;line-height:1.3}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.acts{display:grid;gap:8px;margin-top:12px}.acts .go{font-size:18px;min-height:54px}
+@media(max-width:860px){#bill{grid-template-columns:minmax(0,1fr)}#side{position:static}}
+@media(max-width:560px){.ln.h{display:none}.ln{grid-template-columns:70px 92px minmax(0,1fr) 44px}.ln>div{grid-column:1/-1}}
+</style>
+<section id="bill" data-page><div>
+<div class="box"><div class="g3"><label>Customer name<input id="c-name" list="cl" maxlength="60" autocomplete="off" placeholder="Walk-in customer"></label><datalist id="cl"></datalist><label>Phone<input id="c-phone" maxlength="20" inputmode="tel" autocomplete="off"></label><label class="gst">Customer GSTIN<input id="c-gstin" maxlength="15" autocomplete="off"></label><label class="gst">Customer state, if outside yours<input id="c-state" maxlength="40" autocomplete="off" placeholder="Same state"></label></div></div>
+<div class="box"><input id="find" type="search" placeholder="Search product name or number, then Enter" aria-label="Search product" autocomplete="off"><div id="hits"></div>
+<div id="lines" style="margin-top:14px"></div></div></div>
+<aside id="side" class="box" aria-label="Bill total"><div class="sum"><h2 id="no"></h2><button id="clear">Clear</button></div>
+<label style="margin-top:8px">Discount in ₹<input id="disc" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<div id="sums" style="margin-top:12px"></div><div class="seg" id="pays"></div>
+<div id="advw" class="g3" style="grid-template-columns:1fr 1fr"><label>Received now in ₹<input id="adv" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Received in<select id="advacc"><option>Cash</option><option>Bank</option></select></label></div>
+<div class="acts"><button id="saveprint" class="go">Save and print</button><button id="save">Save only</button></div></aside></section>
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.figs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.figs b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.figs div:first-child{background:var(--main);color:#fff}.figs div:first-child .mut{color:#fff}
+.rec{background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.rec>div:first-child{flex:1 1 210px}.rec strong{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.off strong{text-decoration:line-through}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
+form.set{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:820px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}.chk input{width:22px;min-height:22px;margin:0}
+dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(420px,94vw)}dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}
+.paper{background:#fff;color:#000;padding:12px;border:1px solid #ccc;max-height:62vh;overflow:auto;margin-bottom:12px}
+.rc{font:13px/1.35 "Segoe UI",Roboto,"Noto Sans Tamil",Arial,sans-serif;color:#000}
+.rc h3{margin:0;font-size:18px;text-align:center}.rc p{margin:0;text-align:center;overflow-wrap:anywhere}
+.rc hr{border:0;border-top:1px dashed #000;margin:5px 0}
+.rc table{width:100%;border-collapse:collapse;font-size:inherit}.rc td,.rc th{padding:1px 0;text-align:right;vertical-align:top}.rc td:first-child,.rc th:first-child{text-align:left;padding-right:4px}
+.rc .big td{font-size:18px;font-weight:700}
+
+dialog#view{width:min(760px,96vw)}
+.rc.a4{font-size:14px}.a4 h3{font-size:24px;text-align:left}.a4 p{text-align:left}.a4 .it td,.a4 .it th{border:1px solid #999;padding:6px 8px}.a4 .it td:first-child,.a4 .it th:first-child{padding:6px 8px}.a4 .two{display:flex;justify-content:space-between;gap:24px;margin:12px 0}.a4 .two>div:last-child p{text-align:right}.a4 .sumt{width:55%;margin:10px 0 0 auto}.a4 .sumt td{padding:3px 8px}.a4 .sign{margin-top:56px;text-align:right}.rc tr{break-inside:avoid}
+</style>
+<section id="bills" data-page hidden><div class="head"><h2>Bills</h2><div class="row"><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><button id="today">Today</button><button id="alld">All dates</button></div></div>
+<input id="bfind" type="search" placeholder="Search customer, phone or bill number" aria-label="Search bills"><div class="figs" id="figs"></div><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="dueonly">Show only bills with money due</label><div id="list"></div></section>
+<section id="menu" data-page hidden><div class="head"><div><h2>Services and products</h2><p class="mut">The names and prices here are samples. Change them to yours.</p></div><button class="go" id="add">Add product</button></div><div id="mlist"></div></section>
+<section id="set" data-page hidden><div class="head"><h2>Settings</h2></div>
+<form class="set" id="sform"><label>Business name<input id="s-name" required maxlength="60"></label><label>Phone<input id="s-phone" maxlength="30"></label><label style="grid-column:1/-1">Address<input id="s-addr" maxlength="160"></label>
+<label class="chk"><input type="checkbox" id="s-gst">Charge GST on bills</label><label class="chk"><input type="checkbox" id="s-incl">Product prices already include GST</label>
+<label>GSTIN<input id="s-gstin" maxlength="15"></label><label>Bill number starts with<input id="s-pre" maxlength="8" placeholder="INV-"></label>
+<label>Paper<select id="s-paper"><option value="A4">A4 sheet</option><option value="80">80 mm roll</option><option value="58">58 mm roll</option></select></label><label>UPI ID or bank note to print<input id="s-upi" maxlength="100"></label>
+<label>Cash in hand when you start, ₹<input id="s-ocash" type="number" step="0.01"></label><label>Bank balance when you start, ₹<input id="s-obank" type="number" step="0.01"></label><label style="grid-column:1/-1">Line at the bottom of the bill<input id="s-foot" maxlength="120"></label><div class="row" style="grid-column:1/-1"><button class="go">Save settings</button><span id="smsg" role="status"></span></div></form>
+<div id="bk" style="margin-top:24px;max-width:820px"><h2>Backup</h2><p class="mut" style="margin:4px 0 10px">Bills are kept in this browser on this computer. Clearing browser data deletes them, so download a backup every day.</p><div class="row"><button id="down">Download backup</button><button id="upb">Restore from backup</button><input type="file" id="up" accept=".json" hidden></div><p id="bmsg" role="status"></p></div></section>
+</main>
+<dialog id="dish"><form id="dform"><h2 id="dtitle"></h2><label>Product or service name<input id="d-name" required maxlength="70"></label><label>Price in ₹<input id="d-price" type="number" min="0.01" step="0.01" required></label><label>Unit<input id="d-unit" list="ul" required maxlength="10"></label><datalist id="ul"><option value="pcs"><option value="kg"><option value="m"><option value="box"><option value="hour"></datalist><label>GST rate, %<input id="d-gst" type="number" min="0" max="40" step="0.01" required></label><label>HSN or SAC code<input id="d-hsn" maxlength="8"></label><div class="row"><button class="go">Save product</button><button type="button" id="dx">Close</button><button type="button" id="ddel" class="bad">Delete product</button></div></form></dialog>
+<dialog id="ent"><form id="eform"><h2 id="etitle"></h2><label>Entry<select id="e-kind"><option>Expense</option><option>Other income</option><option>Owner money in</option><option>Owner money out</option><option>Cash to bank</option><option>Bank to cash</option></select></label><label>Date<input id="e-date" type="date" required></label><label id="ecw">Type<input id="e-cat" list="el" maxlength="30"></label><datalist id="el"></datalist><label id="epw"><span id="epl"></span><input id="e-party" maxlength="60"></label><label>Amount in ₹<input id="e-amt" type="number" min="0.01" step="0.01" required></label><label id="egw">GST inside this amount, if you can claim it<input id="e-gst" type="number" min="0" step="0.01"></label><label id="eaw">Account<select id="e-acc"><option>Cash</option><option>Bank</option><option value="Unpaid">Not paid yet</option></select></label><label>Note<input id="e-note" maxlength="100"></label><p id="emsg" class="bad" role="status"></p><div class="row"><button class="go">Save entry</button><button type="button" id="ex">Close</button><button type="button" id="edel" class="bad">Delete entry</button></div></form></dialog>
+<dialog id="view"><div class="paper"><div id="vrc"></div></div><form id="rform" class="row" style="display:flex;margin-bottom:12px"><label>Payment received in ₹<input id="r-amt" type="number" min="0.01" step="0.01" required></label><label>Received in<select id="r-acc"><option>Bank</option><option>Cash</option></select></label><button>Record payment</button></form><div class="row"><button id="vprint" class="go">Print</button><button id="vcopy">Copy to new bill</button><button id="vx">Close</button><button id="vcancel" class="bad">Cancel this bill</button></div></dialog>
+<div id="print"></div><style id="page"></style>
+<script>{
+const $=i=>document.getElementById(i),KEY='office-accounts-v1',framed=window.top!==window.self;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=p=>(Math.abs(p)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),rs=p=>(p<0?'-':'')+'₹'+fmt(p),n2=p=>(p<0?'-':'')+fmt(p),P=v=>Math.max(0,Math.round((parseFloat(v)||0)*100));
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},when=t=>new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const M=[['Website design',25000,'job'],['Monthly service',8000,'month'],['Software setup',15000,'job'],['Annual maintenance',12000,'year'],['Consulting',1500,'hour'],['Training session',3000,'day']];
+const blank=()=>({lines:[],name:'',phone:'',gstin:'',state:'',disc:'',pay:'Bank transfer',adv:'',advacc:'Cash'});
+let S={next:1,bills:[],menu:M.map((m,i)=>({id:i+1,name:m[0],price:Math.round(m[1]*100),unit:m[2],gst:18,hsn:''})),shop:{name:'Your business name',addr:'',phone:'',gst:false,incl:false,gstin:'',pre:'INV-',paper:'A4',upi:'',foot:'Thank you for your business',ocash:0,obank:0},cart:blank(),entries:[]},cur=null,editing=null,noteT,tab='bill';
+const note=(t,keep)=>{$('note').textContent=t;$('note').hidden=false;clearTimeout(noteT);if(!keep)noteT=setTimeout(()=>$('note').hidden=true,5000)};
+const norm=o=>{o.entries=o.entries||[];o.shop.ocash=+o.shop.ocash||0;o.shop.obank=+o.shop.obank||0;o.cart.advacc=o.cart.advacc||'Cash';return o};
+let had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.menu&&o.bills)S=norm(o)}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){note('This browser is not saving data. Do not use it for real bills.',true);return false}};
+const amt=l=>Math.round(l.price*l.qty),paid=b=>b.pays.reduce((a,p)=>a+p.amt,0),due=b=>b.off?0:b.total-paid(b);
+function calc(){const c=S.cart,g=S.shop.gst,L=c.lines.filter(l=>l.qty>0),sub=L.reduce((a,l)=>a+amt(l),0),disc=Math.min(sub,P(c.disc)),inter=g&&!!c.state.trim(),by=new Map;let left=disc;
+ L.forEach((l,i)=>{const a=amt(l),d=i===L.length-1?left:Math.min(left,Math.round(sub?disc*a/sub:0));left-=d;const r=g?+l.gst:0;by.set(r,(by.get(r)||0)+a-d)});
+ const tax=[...by].filter(x=>x[0]>0).map(([r,n])=>{const raw=S.shop.incl?n-n/(1+r/100):n*r/100,t=inter?Math.round(raw):2*Math.round(raw/2);return{r,t,base:S.shop.incl?n-t:n}}).sort((a,b)=>a.r-b.r),tt=tax.reduce((a,x)=>a+x.t,0),raw=sub-disc+(S.shop.incl?0:tt),total=Math.round(raw/100)*100;
+ return{items:L.map(l=>({...l})),sub,disc,tax,inter,gst:g,incl:S.shop.incl,round:total-raw,total}}
+const rows=(t,f)=>[...(t.sub!==t.total||t.tax.length?[['Subtotal',f(t.sub)]]:[]),...(t.disc?[['Discount',f(-t.disc)]]:[]),...t.tax.flatMap(x=>{const on=t.incl?' (included)':'';return t.inter?[[`IGST ${x.r}%${on}`,f(x.t)]]:[[`CGST ${x.r/2}%${on}`,f(x.t/2)],[`SGST ${x.r/2}%${on}`,f(x.t/2)]]}),...(t.round?[['Round off',f(t.round)]]:[])];
+const found=()=>{const f=$('find').value.trim().toLowerCase();return S.menu.filter(m=>!f||(/^\d+$/.test(f)&&m.id==f)||m.name.toLowerCase().includes(f))};
+function hits(){$('hits').innerHTML=found().slice(0,12).map(m=>`<button data-id="${m.id}">${esc(m.name)}<span class="mut">${rs(m.price)}</span></button>`).join('')||'<p class="mut">No product found. Add it on the Services screen.</p>'}
+function addp(m){const l=S.cart.lines.find(x=>x.id===m.id);l?l.qty=+(l.qty+1).toFixed(3):S.cart.lines.push({...m,qty:1});$('find').value='';store();drawBill()}
+const FC=['name','phone','gstin','state'];
+function drawBill(){const c=S.cart;hits();$('no').textContent='Bill '+S.shop.pre+S.next;document.querySelectorAll('.gst').forEach(e=>e.hidden=!S.shop.gst);
+ FC.forEach(k=>$('c-'+k).value=c[k]);$('disc').value=c.disc;$('adv').value=c.adv;$('advacc').value=c.advacc;$('advw').hidden=c.pay!=='Credit';
+ $('cl').innerHTML=[...new Set(S.bills.map(b=>b.cust.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');
+ $('pays').innerHTML=['Cash','UPI','Bank transfer','Credit'].map(o=>`<button aria-pressed="${o===c.pay}">${o}</button>`).join('');
+ $('lines').innerHTML=c.lines.length?'<div class="ln h"><div>Item</div><span>Quantity</span><span>Rate ₹</span><span>Amount</span><span></span></div>'+c.lines.map((l,i)=>`<div class="ln"><div>${esc(l.name)} <span class="mut">${esc(l.unit)}${S.shop.gst?', GST '+esc(l.gst)+'%':''}</span></div><input type="number" min="0" step="any" inputmode="decimal" data-i="${i}" data-k="qty" id="q${i}" value="${+l.qty}" aria-label="Quantity"><input type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" data-k="price" id="p${i}" value="${l.price/100}" aria-label="Rate"><output id="a${i}">${rs(amt(l))}</output><button data-x="${i}" aria-label="Remove ${esc(l.name)}">×</button></div>`).join(''):'<p class="mut" style="padding:20px 0;text-align:center">Tap a product to start the bill.</p>';sums()}
+function sums(){const t=calc();$('sums').innerHTML=rows(t,rs).map(r=>`<div class="sum"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')+`<div class="sum tot"><span>Total</span><span>₹${(t.total/100).toLocaleString('en-IN')}</span></div>`;$('save').disabled=$('saveprint').disabled=!t.items.length||!t.total}
+const W1='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),W2='x x twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+function words(n){if(n<20)return W1[n];if(n<100)return W2[n/10|0]+(n%10?' '+W1[n%10]:'');for(const[d,w]of[[1e7,'crore'],[1e5,'lakh'],[1000,'thousand'],[100,'hundred']])if(n>=d)return words(Math.floor(n/d))+' '+w+(n%d?' '+words(n%d):'')}
+function receipt(b){const s=b.shop,a4=S.shop.paper==='A4',q=b.cust,p=(l,v)=>v?`<p>${l}${esc(v)}</p>`:'',r=x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`,D=due(b);
+ const title=b.off?'Cancelled bill':b.gst?'Tax invoice':'Bill',me=`<h3>${esc(s.name)}</h3>${p('',s.addr)}${p('Phone ',s.phone)}${b.gst?p('GSTIN ',s.gstin):''}`,
+ to=p(a4?'':'Customer: ',q.name||(a4?'Walk-in customer':''))+p('Phone ',q.phone)+(b.gst?p('GSTIN ',q.gstin):'')+(b.inter?p('Place of supply: ',q.state):''),
+ meta=`<p><b>${title}</b></p><p>No. ${esc(b.no)}</p><p>${when(b.at)}</p>`,
+ th=a4?`<th>Item</th>${b.gst?'<th>HSN/SAC</th>':''}<th>Quantity</th><th>Rate</th>${b.gst?'<th>GST</th>':''}<th>Amount</th>`:'<th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th>',
+ it=b.items.map(i=>`<tr><td>${esc(i.name)}</td>${a4&&b.gst?`<td>${esc(i.hsn)}</td>`:''}<td>${+i.qty}${a4?' '+esc(i.unit):''}</td><td>&nbsp;${n2(i.price)}</td>${a4&&b.gst?`<td>${esc(i.gst)}%</td>`:''}<td>&nbsp;${n2(amt(i))}</td></tr>`).join(''),
+ sm=rows(b,n2).map(r).join('')+`<tr class="big"><td>Total</td><td>₹${n2(b.total)}</td></tr>`+r(['Payment',b.pay])+(D||b.pays.length>1||b.pay==='Credit'?r(['Received',n2(paid(b))])+r(['Balance due',n2(D)]):'');
+ return a4?`<div class="rc a4"><div class="two"><div>${me}</div><div>${meta}</div></div><hr><div class="two"><div><p><b>Bill to</b></p>${to}</div><div></div></div><table class="it"><tr>${th}</tr>${it}</table><table class="sumt">${sm}</table><p style="margin-top:12px">Amount in words: rupees ${words(b.total/100)} only</p>${p('Pay to: ',s.upi)}<div class="sign">For ${esc(s.name)}<br><br><br>Authorised signature</div><hr>${p('',s.foot)}</div>`
+ :`<div class="rc">${me}<hr>${meta}${to}<hr><table><tr>${th}</tr>${it}</table><hr><table>${sm}</table><hr>${p('Pay to: ',s.upi)}${p('',s.foot)}</div>`}
+function doPrint(b){const p=$('print'),z=S.shop.paper;p.innerHTML=receipt(b);p.style.cssText='';let pg='A4;margin:12mm';
+ if(z!=='A4'){p.style.cssText=`display:block;width:${z}mm;padding:3mm 4mm`;if(z==='58')p.firstChild.style.fontSize='11px';pg=`${z}mm ${Math.max(+z+1,Math.ceil(p.getBoundingClientRect().height/96*25.4)+6)}mm;margin:0`;p.style.display=''}
+ $('page').textContent=`@page{size:${pg}}@media print{html,body{background:#fff;margin:0}body>*{display:none!important}body>#print{display:block!important}}`;window.print()}
+function save(pr){const t=calc(),c=S.cart;if(!t.items.length||!t.total)return;const now=Date.now(),got=c.pay==='Credit'?Math.min(t.total,P(c.adv)):t.total;
+ if(c.pay==='Credit'&&!c.name.trim()){note('Enter the customer name for a credit bill.');$('c-name').focus();return}
+ const b={id:S.next,no:S.shop.pre+S.next,at:now,...t,pay:c.pay,pays:got?[{at:now,amt:got,acc:c.pay==='Cash'?'Cash':c.pay==='Credit'?c.advacc:'Bank'}]:[],cust:Object.fromEntries(FC.map(k=>[k,c[k].trim()])),shop:{...S.shop}};
+ S.bills.push(b);S.next++;S.cart=blank();if(!store()&&!framed){S.bills.pop();S.next--;S.cart=c;return}
+ drawBill();if(framed)openb(b);else{note(`Bill ${b.no} saved, ${rs(b.total)}.`);if(pr)doPrint(b)}}
+function drawBills(){const f=$('from').value,t=$('to').value,s=$('bfind').value.trim().toLowerCase(),L=S.bills.filter(b=>{const d=day(b.at);return(!f||d>=f)&&(!t||d<=t)&&(!$('dueonly').checked||due(b)>0)&&(!s||[b.no,b.cust.name,b.cust.phone].join(' ').toLowerCase().includes(s))}).reverse(),ok=L.filter(b=>!b.off),sum=g=>ok.reduce((a,b)=>a+g(b),0);
+ $('figs').innerHTML=[['Total sales',rs(sum(b=>b.total))],['Bills',ok.length],['Received',rs(sum(paid))],['Money due',rs(sum(due))],['GST in sales',rs(sum(b=>b.tax.reduce((a,x)=>a+x.t,0)))]].map(x=>`<div><span class="mut">${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('list').innerHTML=L.slice(0,300).map(b=>`<div class="rec ${b.off?'off':''}"><div><b>${esc(b.no)}</b> ${esc(b.cust.name||'Walk-in customer')}<br><span class="mut">${when(b.at)}, ${esc(b.pay)}</span>${b.off?' <b class="bad">Cancelled</b>':due(b)?` <b class="bad">Due ${rs(due(b))}</b>`:''}</div><strong>${rs(b.total)}</strong><button data-no="${b.id}">Open</button></div>`).join('')+(L.length>300?'<p class="mut">Showing the latest 300. Choose fewer dates to see the others.</p>':'')||'<p class="mut">No bills found.</p>'}
+function openb(b){cur=b;$('vrc').innerHTML=receipt(b);$('vprint').hidden=framed;$('vcancel').hidden=!!b.off;$('vcancel').textContent='Cancel this bill';$('rform').style.display=due(b)>0?'flex':'none';$('r-amt').value=due(b)/100;$('r-amt').max=due(b)/100;if(!$('view').open)$('view').showModal()}
+function drawMenu(){$('mlist').innerHTML=S.menu.map(m=>`<div class="rec"><div><b>${esc(m.name)}</b><br><span class="mut">No. ${m.id}, GST ${esc(m.gst)}%${m.hsn?', HSN '+esc(m.hsn):''}</span></div><strong>${rs(m.price)} <span class="mut">per ${esc(m.unit)}</span></strong><button data-id="${m.id}">Edit</button></div>`).join('')||'<p class="mut">No products yet. Add your first one.</p>'}
+function dish(m){editing=m;$('dtitle').textContent=m?'Edit product':'Add product';$('d-name').value=m?m.name:'';$('d-price').value=m?m.price/100:'';$('d-unit').value=m?m.unit:'pcs';$('d-gst').value=m?m.gst:18;$('d-hsn').value=m?m.hsn:'';$('ddel').hidden=!m;$('ddel').textContent='Delete product';$('dish').showModal()}
+const F=['name','phone','addr','gstin','pre','paper','upi','foot','ocash','obank'];
+function drawSet(){F.forEach(k=>$('s-'+k).value=S.shop[k]);$('s-gst').checked=S.shop.gst;$('s-incl').checked=S.shop.incl}
+const CAT=['Rent','Salary','Electricity','Internet and phone','Software and hosting','Travel','Stationery','Tea and food','Repairs','Professional fees','Taxes and fees','Other'];
+const nice=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const pacc=(b,p)=>p.acc||(b.pay==='Cash'?'Cash':'Bank');
+function moves(){const m=[],add=(d,t,acc,amt,text)=>m.push({d,t,acc,amt,text});
+ S.bills.filter(b=>!b.off).forEach(b=>b.pays.forEach(p=>add(day(p.at),p.at,pacc(b,p),p.amt,`Bill ${b.no}, ${b.cust.name||'Walk-in customer'}`)));
+ S.entries.forEach(e=>{const x=[e.cat,e.party,e.note].filter(Boolean).join(', ')||e.kind,k=e.kind;
+  if(k==='Expense'){if(e.acc!=='Unpaid')add(e.paidOn||e.date,e.at,e.acc,-e.amt,x)}
+  else if(k==='Other income'||k==='Owner money in')add(e.date,e.at,e.acc,e.amt,k==='Other income'?x:k+(e.party?', '+e.party:''));
+  else if(k==='Owner money out')add(e.date,e.at,e.acc,-e.amt,k+(e.party?', '+e.party:''));
+  else{const c=k==='Cash to bank';add(e.date,e.at,c?'Cash':'Bank',-e.amt,k);add(e.date,e.at,c?'Bank':'Cash',e.amt,k)}});
+ return m.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t)}
+const open0=a=>Math.round((a==='Cash'?S.shop.ocash:a==='Bank'?S.shop.obank:(+S.shop.ocash)+(+S.shop.obank))*100);
+const taxOf=b=>b.tax.reduce((a,x)=>a+x.t,0),sumf=(L,f)=>L.reduce((a,x)=>a+f(x),0),card=L=>L.map(x=>`<div><span class="mut">${x[0]}</span><b class="${x[1]<0?'':''}">${rs(x[1])}</b></div>`).join('');
+function book(){const f=$('h-from').value,t=$('h-to').value,a=$('h-acc').value,all=moves().filter(m=>(!a||m.acc===a)&&(!t||m.d<=t));let bal=open0(a)+sumf(all.filter(m=>f&&m.d<f),m=>m.amt);const start=bal,L=all.filter(m=>!f||m.d>=f).map(m=>({...m,bal:bal+=m.amt}));return{start,L}}
+function drawHome(){const f=$('h-from').value,t=$('h-to').value,inn=d=>(!f||d>=f)&&(!t||d<=t),upto=d=>!t||d<=t;
+ const B=S.bills.filter(b=>!b.off&&inn(day(b.at))),E=S.entries.filter(e=>inn(e.date)),X=E.filter(e=>e.kind==='Expense'),cost=e=>e.amt-(e.gst||0);
+ const sales=sumf(B,b=>b.total-taxOf(b)),other=sumf(E.filter(e=>e.kind==='Other income'),e=>e.amt),ex=sumf(X,cost);
+ $('hfigs').innerHTML=card([['Profit',sales+other-ex],[S.shop.gst?'Billed, without GST':'Billed',sales],['Other income',other],['Expenses',ex],...(S.shop.gst?[['GST on your bills',sumf(B,taxOf)],['GST on expenses',sumf(X,e=>e.gst||0)]]:[])]);
+ const mv=moves().filter(m=>upto(m.d)),dues=S.bills.filter(b=>!b.off&&upto(day(b.at))).map(b=>[b,b.total-sumf(b.pays.filter(p=>upto(day(p.at))),p=>p.amt)]).filter(x=>x[1]>0),owe=S.entries.filter(e=>e.kind==='Expense'&&upto(e.date)&&(e.acc==='Unpaid'||(e.paidOn&&!upto(e.paidOn))));
+ $('hbal').innerHTML=card([['Cash in hand',open0('Cash')+sumf(mv.filter(m=>m.acc==='Cash'),m=>m.amt)],['Bank',open0('Bank')+sumf(mv.filter(m=>m.acc==='Bank'),m=>m.amt)],['Customers owe you',sumf(dues,x=>x[1])],['You have to pay',sumf(owe,e=>e.amt)]]);
+ const by=new Map;X.forEach(e=>by.set(e.cat,(by.get(e.cat)||0)+cost(e)));const C=[...by].sort((a,b)=>b[1]-a[1]),mx=C.length?C[0][1]:1;
+ $('hcat').innerHTML=C.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(1,v/mx*100)}%"></i><span>${rs(v)}</span></div>`).join('')||'<p class="mut">No expenses on these dates.</p>';
+ const w=new Map;dues.forEach(([b,d])=>w.set(b.cust.name||'Walk-in customer',(w.get(b.cust.name||'Walk-in customer')||0)+d));
+ $('hdue').innerHTML=[...w].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="sum" style="padding:6px 0"><span>${esc(k)}</span><b>${rs(v)}</b></div>`).join('')||'<p class="mut">Nobody owes you money.</p>';
+ const k=book(),R=(a,b,c,d,m)=>`<div class="bk"><span>${a}</span><span>${b}</span><span class="${m?'minus':''}">${c}</span><span>${d}</span></div>`;
+ $('hbook').innerHTML='<div class="bk mut" style="border:0"><span>Date</span><span>Details</span><span>In or out</span><span>Balance</span></div>'+R(f?nice(f):'','Opening balance','',rs(k.start))+k.L.slice(-300).map(m=>R(nice(m.d),esc(m.text)+` <span class="mut">${m.acc}</span>`,(m.amt>0?'+':'')+rs(m.amt),rs(m.bal),m.amt<0)).join('')+(k.L.length>300?'<p class="mut">Showing the latest 300. The download has all of them.</p>':'')}
+function drawAcct(){const f=$('e-from').value,t=$('e-to').value,q=$('efind').value.trim().toLowerCase(),L=S.entries.filter(e=>($('eun').checked?e.acc==='Unpaid':(!f||e.date>=f)&&(!t||e.date<=t))&&(!q||[e.kind,e.cat,e.party,e.note].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
+ $('elist').innerHTML=L.slice(0,300).map(e=>`<div class="rec"><div><b>${esc(e.cat||e.kind)}</b> ${esc(e.party)}<br><span class="mut">${nice(e.date)}${/ to /.test(e.kind)?'':', '+(e.acc==='Unpaid'?'':esc(e.acc))}${e.note?', '+esc(e.note):''}</span>${e.acc==='Unpaid'?' <b class="bad">Not paid yet</b>':''}</div><strong>${rs(e.amt)}</strong>${e.acc==='Unpaid'?`<button data-pay="${e.id}" data-a="Cash">Paid by cash</button><button data-pay="${e.id}" data-a="Bank">Paid by bank</button>`:''}<button data-e="${e.id}">Edit</button></div>`).join('')+(L.length>300?'<p class="mut">Showing the latest 300.</p>':'')||'<p class="mut">No entries on these dates. Add rent, salary or any other expense.</p>'}
+let eid=null;
+function kind(){const k=$('e-kind').value,x=k==='Expense',o=k==='Other income',tr=/ to /.test(k);$('ecw').hidden=!x&&!o;$('e-cat').required=x||o;$('epw').hidden=tr;$('epl').textContent=x?'Paid to':o||k==='Owner money in'?'Received from':'Paid to';$('eaw').hidden=tr;$('egw').hidden=!x||!S.shop.gst;const u=$('e-acc').options[2];u.hidden=u.disabled=!x;if(!x&&$('e-acc').value==='Unpaid')$('e-acc').value='Bank';$('el').innerHTML=(x?[...new Set([...CAT,...S.entries.filter(e=>e.kind==='Expense').map(e=>e.cat)])]:['Interest','Commission','Refund','Other']).map(c=>`<option value="${esc(c)}">`).join('')}
+function ent(e){eid=e?e.id:null;$('etitle').textContent=e?'Edit entry':'Add entry';$('e-kind').value=e?e.kind:'Expense';$('e-date').value=e?e.date:day(Date.now());['cat','party','note'].forEach(k=>$('e-'+k).value=e?e[k]:'');$('e-amt').value=e?e.amt/100:'';$('e-gst').value=e&&e.gst?e.gst/100:'';$('e-acc').value=e?e.acc:'Bank';$('emsg').textContent='';$('edel').hidden=!e;$('edel').textContent='Delete entry';kind();$('ent').showModal()}
+function show(t){tab=t;document.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.id!==t);document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('shop').textContent=S.shop.name;({home:drawHome,acct:drawAcct,bill:drawBill,bills:drawBills,menu:drawMenu,set:drawSet})[t]()}
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.tab)show(e.target.dataset.tab)};
+$('hits').onclick=e=>{const b=e.target.closest('button');if(b)addp(S.menu.find(m=>m.id==b.dataset.id))};$('find').oninput=hits;
+$('find').onkeydown=e=>{if(e.key==='Enter'){const f=$('find').value.trim(),L=found(),m=L.find(x=>x.id==f)||L[0];if(f&&m)addp(m)}};
+$('lines').oninput=e=>{const i=e.target.dataset.i,k=e.target.dataset.k;if(!k)return;const l=S.cart.lines[i];l[k]=k==='qty'?Math.max(0,parseFloat(e.target.value)||0):P(e.target.value);$('a'+i).textContent=rs(amt(l));store();sums()};
+$('lines').onclick=e=>{const i=e.target.dataset.x;if(i!=null){S.cart.lines.splice(i,1);store();drawBill()}};
+FC.forEach(k=>$('c-'+k).oninput=e=>{const c=S.cart;c[k]=e.target.value;if(k==='name'){const o=S.bills.filter(b=>b.cust.name&&b.cust.name===c.name).pop();if(o)['phone','gstin','state'].forEach(x=>$('c-'+x).value=c[x]=o.cust[x])}store();sums()});
+$('disc').oninput=e=>{S.cart.disc=e.target.value;store();sums()};$('adv').oninput=e=>{S.cart.adv=e.target.value;store()};$('advacc').onchange=e=>{S.cart.advacc=e.target.value;store()};
+$('pays').onclick=e=>{if(e.target.tagName==='BUTTON'){S.cart.pay=e.target.textContent;store();drawBill()}};
+$('clear').onclick=()=>{S.cart=blank();store();drawBill()};$('save').onclick=()=>save(false);$('saveprint').onclick=()=>save(true);
+$('from').onchange=$('to').onchange=$('bfind').oninput=$('dueonly').onchange=drawBills;$('today').onclick=()=>{$('from').value=$('to').value=day(Date.now());drawBills()};$('alld').onclick=()=>{$('from').value=$('to').value='';drawBills()};
+$('list').onclick=e=>{const n=e.target.dataset.no;if(n)openb(S.bills.find(b=>b.id==n))};$('vx').onclick=()=>$('view').close();$('vprint').onclick=()=>doPrint(cur);
+$('vcopy').onclick=()=>{S.cart={...blank(),...cur.cust,lines:cur.items.map(l=>({...l})),disc:cur.disc?String(cur.disc/100):''};store();$('view').close();show('bill')};
+$('vcancel').onclick=e=>{if(!e.target.textContent.startsWith('Yes')){e.target.textContent=paid(cur)?`Yes, cancel and refund ${rs(paid(cur))}`:'Yes, cancel it';return}cur.off=Date.now();store();openb(cur);show(tab)};
+$('rform').onsubmit=e=>{e.preventDefault();const a=Math.min(due(cur),P($('r-amt').value));if(a){cur.pays.push({at:Date.now(),amt:a,acc:$('r-acc').value});store();openb(cur);show(tab)}};
+const mon=()=>{const d=new Date;$('h-from').value=$('e-from').value=day(new Date(d.getFullYear(),d.getMonth(),1));$('h-to').value=$('e-to').value=day(new Date(d.getFullYear(),d.getMonth()+1,0))};
+$('h-m').onclick=()=>{mon();drawHome()};$('h-y').onclick=()=>{const d=new Date,y=d.getFullYear()-(d.getMonth()<3?1:0);$('h-from').value=y+'-04-01';$('h-to').value=(y+1)+'-03-31';drawHome()};
+$('h-from').onchange=$('h-to').onchange=$('h-acc').onchange=drawHome;$('e-from').onchange=$('e-to').onchange=$('efind').oninput=$('eun').onchange=drawAcct;
+$('h-csv').onclick=()=>{const k=book(),q=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',L=['Date,Details,Account,In,Out,Balance',`,Opening balance,,,,${(k.start/100).toFixed(2)}`,...k.L.map(m=>[m.d,q(m.text),m.acc,m.amt>0?(m.amt/100).toFixed(2):'',m.amt<0?(-m.amt/100).toFixed(2):'',(m.bal/100).toFixed(2)].join(','))],a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='cash-and-bank-book.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('eadd').onclick=()=>ent(null);$('ex').onclick=()=>$('ent').close();$('e-kind').onchange=kind;
+$('elist').onclick=e=>{const d=e.target.dataset;if(d.e)ent(S.entries.find(x=>x.id==d.e));if(d.pay){const x=S.entries.find(x=>x.id==d.pay);x.acc=d.a;x.paidOn=day(Date.now());store();drawAcct()}};
+$('eform').onsubmit=e=>{e.preventDefault();const k=$('e-kind').value,x=k==='Expense',io=x||k==='Other income',tr=/ to /.test(k),old=S.entries.find(z=>z.id===eid),v={kind:k,date:$('e-date').value,cat:io?$('e-cat').value.trim():'',party:tr?'':$('e-party').value.trim(),amt:P($('e-amt').value),gst:x?(S.shop.gst?P($('e-gst').value):old?old.gst:0):0,acc:tr?'Bank':$('e-acc').value,note:$('e-note').value.trim()};
+ if(v.gst>=v.amt){$('emsg').textContent='GST must be less than the amount.';return}if(io&&!v.cat)return;
+ if(old){Object.assign(old,v);if(!x||v.acc==='Unpaid')delete old.paidOn}else S.entries.push({id:Math.max(0,...S.entries.map(z=>z.id))+1,at:Date.now(),...v});store();$('ent').close();drawAcct()};
+$('edel').onclick=e=>{if(!e.target.textContent.startsWith('Yes')){e.target.textContent='Yes, delete';return}S.entries=S.entries.filter(z=>z.id!==eid);store();$('ent').close();drawAcct()};
+$('add').onclick=()=>dish(null);$('dx').onclick=()=>$('dish').close();$('mlist').onclick=e=>{const i=e.target.dataset.id;if(i)dish(S.menu.find(m=>m.id==i))};
+$('dform').onsubmit=e=>{e.preventDefault();const v={name:$('d-name').value.trim(),price:P($('d-price').value),unit:$('d-unit').value.trim(),gst:+$('d-gst').value||0,hsn:$('d-hsn').value.trim()};if(!v.name)return;if(editing)Object.assign(editing,v);else S.menu.push({id:Math.max(0,...S.menu.map(m=>m.id),...S.cart.lines.map(m=>m.id))+1,...v});store();$('dish').close();drawMenu()};
+$('ddel').onclick=e=>{if(e.target.textContent!=='Yes, delete'){e.target.textContent='Yes, delete';return}S.menu=S.menu.filter(m=>m!==editing);store();$('dish').close();drawMenu()};
+$('sform').onsubmit=e=>{e.preventDefault();const g=$('s-gstin').value.trim().toUpperCase(),on=$('s-gst').checked;if(on&&!/^\d{2}[A-Z0-9]{13}$/.test(g)){$('smsg').className='bad';$('smsg').textContent='Enter the 15-character GSTIN to charge GST.';$('s-gstin').focus();return}F.forEach(k=>S.shop[k]=$('s-'+k).value.trim());S.shop.ocash=+S.shop.ocash||0;S.shop.obank=+S.shop.obank||0;S.shop.gstin=g;S.shop.gst=on;S.shop.incl=$('s-incl').checked;$('smsg').className='';if(store())$('smsg').textContent='Saved.';show('set')};
+$('down').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='office-accounts-backup-'+day(Date.now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let pend=null;$('upb').onclick=()=>{if(!pend){$('up').click();return}S=norm(pend);pend=null;$('upb').textContent='Restore from backup';if(store())$('bmsg').textContent='Backup restored.';show('set')};
+$('up').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.bills)||!Array.isArray(o.menu)||!o.shop||!o.cart||!o.next)throw 0;pend=o;$('bmsg').textContent=`This backup has ${o.bills.length} bills and replaces the ${S.bills.length} here.`;$('upb').textContent='Yes, replace with backup'}catch(x){$('bmsg').textContent='That is not a backup file from this app.'}};
+if(framed){$('saveprint').textContent='Save bill';$('save').hidden=true;$('bk').hidden=true;$('h-csv').hidden=true;note('Demo view with sample entries. To print and use it for real, open the downloaded file in Chrome.',true);
+ if(!had){S.shop.name='Sample Office';S.shop.ocash=5000;S.shop.obank=120000;const d=day(Date.now()),T=Date.now();S.entries=[['Rent','Building owner',18000,'Bank'],['Salary','Office staff',42000,'Bank'],['Internet and phone','Internet provider',1499,'Bank'],['Tea and food','Tea shop',860,'Cash'],['Electricity','Electricity board',3250,'Unpaid']].map((x,i)=>({id:i+1,at:T+i,kind:'Expense',date:d,cat:x[0],party:x[1],amt:x[2]*100,gst:0,acc:x[3],note:''}));
+ [['Green Mart',0,2,'Bank transfer',5000000],['Lotus Clinic',1,3,'Credit',1000000],['City Tutors',5,2,'Cash',600000]].forEach(([n,m,q,p,g])=>{S.cart={...blank(),name:n,lines:[{...S.menu[m],qty:q}]};const t=calc();S.bills.push({id:S.next,no:S.shop.pre+S.next,at:T,...t,pay:p,pays:[{at:T,amt:g,acc:p==='Cash'?'Cash':'Bank'}],cust:{name:n,phone:'',gstin:'',state:''},shop:{...S.shop}});S.next++});S.cart=blank()}}
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=JSON.parse(e.newValue);show(tab)}});
+$('from').value=$('to').value=day(Date.now());mon();show('home');
+}</script></body></html>

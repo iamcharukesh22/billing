@@ -1,0 +1,12 @@
+@media print {
+  html, body {
+    background: #fff;
+    margin: 0;
+  }
+  body > * {
+    display: none !important;
+  }
+  body > #print {
+    display: block !important;
+  }
+}

@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BusinessSettings {
+  id          Int      @id @default(1)
+  name        String   @default("Your business name") @db.VarChar(60)
+  phone       String   @default("") @db.VarChar(30)
+  addr        String   @default("") @db.VarChar(160)
+  gst         Boolean  @default(false)
+  incl        Boolean  @default(false)
+  gstin       String   @default("") @db.VarChar(15)
+  pre         String   @default("INV-") @db.VarChar(8)
+  paper       String   @default("A4") @db.VarChar(10)
+  upi         String   @default("") @db.VarChar(100)
+  foot        String   @default("Thank you for your business") @db.VarChar(120)
+  ocashPaise  Int      @default(0)
+  obankPaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model InvoiceSequence {
+  id         Int      @id @default(1)
+  nextNumber Int      @default(1)
+  updatedAt  DateTime @updatedAt
+}
+
+model Customer {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(60)
+  phone     String    @default("") @db.VarChar(20)
+  gstin     String    @default("") @db.VarChar(15)
+  state     String    @default("") @db.VarChar(40)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  invoices  Invoice[]
+
+  @@index([name])
+}
+
+model Product {
+  id           Int             @id @default(autoincrement())
+  name         String          @db.VarChar(70)
+  pricePaise   Int
+  unit         String          @db.VarChar(10)
+  gstRate      Decimal         @default(18) @db.Decimal(5, 2)
+  hsn          String          @default("") @db.VarChar(8)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  invoiceItems InvoiceItem[]
+  draftItems   DraftBillItem[]
+}
+
+model Invoice {
+  id            Int           @id @default(autoincrement())
+  invoiceNo     String        @unique @db.VarChar(32)
+  seqNumber     Int
+  issuedAt      DateTime      @default(now())
+  payMethod     String        @db.VarChar(20)
+  gstEnabled    Boolean       @default(false)
+  gstInclusive  Boolean       @default(false)
+  interState    Boolean       @default(false)
+  subtotalPaise Int
+  discountPaise Int           @default(0)
+  taxTotalPaise Int           @default(0)
+  roundOffPaise Int           @default(0)
+  totalPaise    Int
+  cancelledAt   DateTime?
+  customerId    Int?
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  custName      String        @default("") @db.VarChar(60)
+  custPhone     String        @default("") @db.VarChar(20)
+  custGstin     String        @default("") @db.VarChar(15)
+  custState     String        @default("") @db.VarChar(40)
+  shopName      String        @db.VarChar(60)
+  shopAddr      String        @default("") @db.VarChar(160)
+  shopPhone     String        @default("") @db.VarChar(30)
+  shopGstin     String        @default("") @db.VarChar(15)
+  shopPre       String        @default("INV-") @db.VarChar(8)
+  shopPaper     String        @default("A4") @db.VarChar(10)
+  shopUpi       String        @default("") @db.VarChar(100)
+  shopFoot      String        @default("") @db.VarChar(120)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  items         InvoiceItem[]
+  taxes         InvoiceTax[]
+  payments      Payment[]
+  refunds       Refund[]
+
+  @@index([issuedAt])
+  @@index([custName])
+  @@index([cancelledAt])
+}
+
+model InvoiceItem {
+  id             Int      @id @default(autoincrement())
+  invoiceId      Int
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId      Int?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name           String   @db.VarChar(70)
+  pricePaise     Int
+  qty            Decimal  @db.Decimal(12, 3)
+  unit           String   @db.VarChar(10)
+  gstRate        Decimal  @db.Decimal(5, 2)
+  hsn            String   @default("") @db.VarChar(8)
+  lineTotalPaise Int
+  sortOrder      Int      @default(0)
+
+  @@index([invoiceId])
+}
+
+model InvoiceTax {
+  id        Int     @id @default(autoincrement())
+  invoiceId Int
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  rate      Decimal @db.Decimal(5, 2)
+  taxPaise  Int
+  basePaise Int
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  invoiceId Int
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  paidAt    DateTime @default(now())
+  amtPaise  Int
+  account   String   @db.VarChar(10)
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId])
+  @@index([paidAt])
+}
+
+model Refund {
+  id         Int      @id @default(autoincrement())
+  invoiceId  Int
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  refundedAt DateTime @default(now())
+  amtPaise   Int
+  account    String   @db.VarChar(10)
+  note       String   @default("") @db.VarChar(100)
+  createdAt  DateTime @default(now())
+
+  @@index([invoiceId])
+}
+
+model AccountEntry {
+  id         Int      @id @default(autoincrement())
+  kind       String   @db.VarChar(30)
+  entryDate  String   @db.VarChar(10)
+  recordedAt DateTime @default(now())
+  cat        String   @default("") @db.VarChar(30)
+  party      String   @default("") @db.VarChar(60)
+  amtPaise   Int
+  gstPaise   Int      @default(0)
+  acc        String   @db.VarChar(10)
+  paidOn     String?  @db.VarChar(10)
+  note       String   @default("") @db.VarChar(100)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([entryDate])
+  @@index([kind])
+  @@index([acc])
+}
+
+model DraftBill {
+  id        Int             @id @default(1)
+  name      String          @default("") @db.VarChar(60)
+  phone     String          @default("") @db.VarChar(20)
+  gstin     String          @default("") @db.VarChar(15)
+  state     String          @default("") @db.VarChar(40)
+  disc      String          @default("") @db.VarChar(20)
+  pay       String          @default("Bank transfer") @db.VarChar(20)
+  adv       String          @default("") @db.VarChar(20)
+  advacc    String          @default("Cash") @db.VarChar(10)
+  updatedAt DateTime        @updatedAt
+  items     DraftBillItem[]
+}
+
+model DraftBillItem {
+  id         Int       @id @default(autoincrement())
+  draftId    Int       @default(1)
+  draft      DraftBill @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  productId  Int?
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name       String    @db.VarChar(70)
+  pricePaise Int
+  qty        Decimal   @db.Decimal(12, 3)
+  unit       String    @db.VarChar(10)
+  gstRate    Decimal   @db.Decimal(5, 2)
+  hsn        String    @default("") @db.VarChar(8)
+  sortOrder  Int       @default(0)
+
+  @@index([draftId])
+}
