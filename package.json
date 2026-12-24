@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "db:generate": "npm --workspace=backend run db:generate",
     "db:migrate": "npm --workspace=backend run db:migrate",
+    "db:push": "npm --workspace=backend run db:push",
     "db:deploy": "npm --workspace=backend run db:deploy",
     "db:studio": "npm --workspace=backend run db:studio",
     "db:seed": "npm --workspace=backend run db:seed"
