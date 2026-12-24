@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef } from 'react';
 import { useAppStore } from '../../store/useAppStore.ts';
 import { Receipt } from './Receipt.tsx';
@@ -31,12 +32,13 @@ export function PrintArea() {
     return () => clearTimeout(timer);
   }, [printJob, setPrintJob]);
 
-  return (
+  return createPortal(
     <>
       <div id="print" ref={printRef}>
         {printJob && <Receipt bill={printJob.bill} paper={printJob.paper} />}
       </div>
       <style id="page" ref={styleRef} />
-    </>
+    </>,
+    document.body
   );
 }
